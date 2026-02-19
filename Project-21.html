@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Drag & Drop File Uploader</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(120deg,#1d4350,#a43931);
+}
+
+.container{
+    width:500px;
+    background:#fff;
+    padding:30px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+h2{ margin-bottom:20px; }
+
+.drop-area{
+    border:3px dashed #999;
+    border-radius:15px;
+    padding:40px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.drop-area.dragover{
+    border-color:#ff4b2b;
+    background:#fff3ef;
+}
+
+.file-list{
+    margin-top:20px;
+    text-align:left;
+}
+
+.file{
+    background:#f4f4f4;
+    padding:10px;
+    margin-top:10px;
+    border-radius:10px;
+}
+
+.progress{
+    height:8px;
+    background:#ddd;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:8px;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:#ff4b2b;
+    transition:0.3s;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>📤 Drag & Drop Files</h2>
+    <div class="drop-area" id="dropArea">
+        <p>Drop files here or click to upload</p>
+        <input type="file" id="fileInput" multiple hidden>
+    </div>
+
+    <div class="file-list" id="fileList"></div>
+</div>
+
+<script>
+const dropArea = document.getElementById("dropArea");
+const input = document.getElementById("fileInput");
+const fileList = document.getElementById("fileList");
+
+// Click upload
+dropArea.onclick = () => input.click();
+
+// Drag events
+dropArea.addEventListener("dragover", e=>{
+    e.preventDefault();
+    dropArea.classList.add("dragover");
+});
+
+dropArea.addEventListener("dragleave", ()=>{
+    dropArea.classList.remove("dragover");
+});
+
+dropArea.addEventListener("drop", e=>{
+    e.preventDefault();
+    dropArea.classList.remove("dragover");
+    handleFiles(e.dataTransfer.files);
+});
+
+input.addEventListener("change", ()=> handleFiles(input.files));
+
+// Handle files
+function handleFiles(files){
+    [...files].forEach(file=>{
+        const div = document.createElement("div");
+        div.className = "file";
+        div.innerHTML = `
+            <strong>${file.name}</strong>
+            <div class="progress">
+                <div class="progress-bar"></div>
+            </div>`;
+        fileList.appendChild(div);
+
+        simulateUpload(div.querySelector(".progress-bar"));
+    });
+}
+
+// Fake upload progress
+function simulateUpload(bar){
+    let width = 0;
+    const interval = setInterval(()=>{
+        width += Math.random()*20;
+        bar.style.width = width + "%";
+        if(width >= 100){
+            bar.style.width = "100%";
+            clearInterval(interval);
+        }
+    },300);
+}
+</script>
+
+</body>
+</html>
